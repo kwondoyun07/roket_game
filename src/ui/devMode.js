@@ -34,11 +34,12 @@ export class DevMode {
     this.panel.style.display = v ? "block" : "none";
     this.launcher.setPivotVizVisible(v);
     if (v) {
-      // 고정 카메라: 발사대를 비스듬히 내려다보는 시점
+      // 고정 카메라: 회전축 바로 위에서 수직으로 내려다보는 톱다운 뷰
+      // (z에 미세 오프셋 — 수직 lookAt의 롤 특이점 회피, 화면 위 = 월드 -Z 고정)
       const p = this.launcher.root.position;
       window.__debugCam = {
-        pos: [p.x + 6, p.y + 5, p.z + 6],
-        look: [p.x, p.y + 1, p.z],
+        pos: [p.x, p.y + 13, p.z + 0.02],
+        look: [p.x, p.y, p.z],
       };
       this.render();
     } else if (window.__debugCam) {
