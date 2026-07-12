@@ -16,6 +16,8 @@ export const settings = {
   // 게임
   comboTextVisible: true,
   checkpointsEnabled: CHECKPOINTS.enabled,
+  // 연출
+  retroFilter: false, // 480×240 레트로 픽셀 필터 (기본 OFF)
   // 카메라 줌 (원본 settings.zoom)
   zoom: 6,
 };
@@ -35,6 +37,7 @@ const BOOL_KEYS = [
   ["invertYaw", "settings.invertYaw"],
   ["comboTextVisible", "settings.comboText"],
   ["checkpointsEnabled", "settings.checkpointsEnabled"],
+  ["retroFilter", "settings.retroFilter"],
 ];
 
 export function loadSettings() {

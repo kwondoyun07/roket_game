@@ -9,6 +9,10 @@ const _o1 = new THREE.Vector3();
 const _t1 = new THREE.Vector3();
 const _t2 = new THREE.Vector3();
 
+// 포인트 크기 기준 렌더 높이(px). 레트로 필터 ON=240, OFF=캔버스 높이.
+// 모든 이미터 머티리얼이 이 유니폼 객체를 공유한다.
+export const particleViewHeight = { value: 240 };
+
 let _softTex = null;
 export function softCircleTexture() {
   if (_softTex) return _softTex;
@@ -66,15 +70,16 @@ export class Emitter {
     geo.setDrawRange(0, 0);
 
     const mat = new THREE.ShaderMaterial({
-      uniforms: { map: { value: softCircleTexture() } },
+      uniforms: { map: { value: softCircleTexture() }, viewHeight: particleViewHeight },
       vertexShader: `
         attribute float size;
         attribute vec4 color;
+        uniform float viewHeight;
         varying vec4 vColor;
         void main() {
           vColor = color;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = size * (240.0 / -mv.z);
+          gl_PointSize = size * (viewHeight / -mv.z);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `

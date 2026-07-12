@@ -19,6 +19,7 @@ import { Targets } from "./game/target.js";
 import { EnemySpawners } from "./game/enemyMissile.js";
 import { ComboTracker } from "./game/comboTracker.js";
 import { RetroPass } from "./fx/retroPass.js";
+import { particleViewHeight } from "./fx/particles.js";
 import { RocketFx, BurstFx, MissileFx } from "./fx/presets.js";
 import { SpeedLines } from "./fx/speedLines.js";
 import { AudioManager } from "./audio/audioManager.js";
@@ -30,7 +31,7 @@ import { input } from "./core/input.js";
 import { time } from "./core/time.js";
 import { events } from "./core/events.js";
 import { loadSettings, settings } from "./data/settings.js";
-import { IMPACT_JUICE, ROCKET } from "./data/tuning.js";
+import { IMPACT_JUICE, RETRO } from "./data/tuning.js";
 import { clamp01, inverseLerp } from "./core/math.js";
 
 async function boot() {
@@ -38,13 +39,12 @@ async function boot() {
 
   const canvas = document.getElementById("game-canvas");
   const uiRoot = document.getElementById("ui-root");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 2, 0.3, 1000);
-  camera.aspect = 2; // 480x240 렌더타깃 비율 (원본과 동일)
 
   const world = new CollisionWorld();
   const handles = await loadLevel(scene, world);
@@ -131,8 +131,19 @@ async function boot() {
     }
   });
 
+  // 레트로 필터 상태에 따라 카메라 종횡비 동기화
+  // (필터 ON: 480×240 렌더타깃 비율 2:1 — 원본과 동일 / OFF: 화면 비율 네이티브 렌더)
+  function applyViewMode() {
+    retro.enabled = settings.retroFilter;
+    camera.aspect = retro.enabled ? 2 : window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    particleViewHeight.value = retro.enabled ? RETRO.height : window.innerHeight;
+  }
+  applyViewMode();
+
   window.addEventListener("resize", () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
+    applyViewMode();
   });
 
   // ---- 고정 스텝 ----
@@ -155,6 +166,7 @@ async function boot() {
     rawDt = Math.min(rawDt, 0.1);
 
     panel.update();
+    if (retro.enabled !== settings.retroFilter) applyViewMode(); // 설정 패널 토글 반영
     if (input.justPressed("KeyR") && !panel.open) restart();
 
     // 일시정지(설정 패널·포인터락 이탈·시작 전) 중에는 게임플레이 입력 차단

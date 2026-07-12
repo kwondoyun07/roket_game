@@ -37,6 +37,7 @@ export class SettingsPanel {
     this.addToggle("Invert pitch", "invertPitch");
     this.addToggle("Invert yaw", "invertYaw");
     this.addToggle("Combo text", "comboTextVisible");
+    this.addToggle("Retro pixel filter", "retroFilter");
     this.addToggle("Checkpoints", "checkpointsEnabled", (v) => {
       this.checkpointManager?.setEnabled(v);
     });
