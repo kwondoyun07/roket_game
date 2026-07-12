@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2226%22 font-size=%2226%22>🚀</text></svg>" />
+  <title>Flying Thing</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+    #game-canvas {
+      width: 100%; height: 100%; display: block;
+      image-rendering: pixelated;
+      cursor: none;
+    }
+    #ui-root {
+      position: fixed; inset: 0; pointer-events: none;
+      font-family: "Courier New", "Consolas", monospace;
+      color: #fff; user-select: none;
+      overflow: hidden;
+    }
+    #ui-root .panel { pointer-events: auto; }
+    .pixel-text {
+      font-weight: bold;
+      text-shadow: 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000;
+      letter-spacing: 1px;
+    }
+    #click-to-start {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.55); z-index: 100; cursor: pointer;
+      font-family: "Courier New", monospace; color: #ffd940; font-size: 28px; font-weight: bold;
+      text-align: center; line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="ui-root"></div>
+  <div id="click-to-start" class="pixel-text">CLICK TO START<br/><span style="font-size:16px;color:#fff">WASD 조향 · Space 추진/발사 · Shift 부스트 · Tab 설정</span></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
