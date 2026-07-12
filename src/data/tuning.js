@@ -130,6 +130,11 @@ export const LAUNCHER = {
   maxPitch: 10,
   launchFovPunch: 14,
   launchTrauma: 0.6,
+  // 요(yaw) 회전 피벗 수동 보정 [x, z] — 월드 단위.
+  // 원본 데이터 그대로면 [0, 0]이지만 총구(=카메라 기준점)가 회전축에서 약 0.1 벗어나 있어
+  // 조준 시 시점이 미세하게 흔들린다. 아래 값은 총구가 축 위에 오도록 보정한 값.
+  // 게임 실행 중 콘솔에서 __game.setYawPivot(x, z)로 실시간 조정 후 여기에 반영하면 된다.
+  yawPivotOffset: [0.07, -0.077],
 };
 
 export const ENEMY = {

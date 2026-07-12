@@ -31,6 +31,9 @@ export class Launcher {
     this.initialYaw = THREE.MathUtils.radToDeg(e.y);
     const ep = new THREE.Euler().setFromQuaternion(this.pitchPart?.quaternion ?? new THREE.Quaternion(), "XYZ");
     this.initialPitch = THREE.MathUtils.radToDeg(ep.x);
+    // 피벗 보정용: yawPart의 초기 로컬 위치와 루트 스케일 (오프셋은 월드 단위로 지정)
+    this.yawPos0 = this.yawPart ? this.yawPart.position.clone() : new THREE.Vector3();
+    this.rootScale = launcherRoot.scale.x || 1;
     this.yaw = this.initialYaw;
     this.pitch = this.initialPitch;
     this.fired = false;
@@ -51,6 +54,20 @@ export class Launcher {
     // pitch(X축 회전)는 미러 불변.
     if (this.yawPart) {
       this.yawPart.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(this.yaw));
+      // 피벗 보정: 회전축을 LAUNCHER.yawPivotOffset(월드 단위 [x,z])만큼 옮긴다.
+      // 노드 원점 대신 P 주위로 Δθ 회전한 위치로 노드를 이동시키는 방식 — 휴지 자세(Δθ=0)는 불변.
+      const [ox, oz] = LAUNCHER.yawPivotOffset;
+      if (ox !== 0 || oz !== 0) {
+        const pivot = new THREE.Vector3(
+          this.yawPos0.x + ox / this.rootScale, this.yawPos0.y, this.yawPos0.z + oz / this.rootScale,
+        );
+        const dq = new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(this.yaw - this.initialYaw),
+        );
+        this.yawPart.position.copy(this.yawPos0).sub(pivot).applyQuaternion(dq).add(pivot);
+      } else {
+        this.yawPart.position.copy(this.yawPos0);
+      }
     }
     if (this.pitchPart) {
       this.pitchPart.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(this.pitch));

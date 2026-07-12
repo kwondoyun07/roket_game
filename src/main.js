@@ -31,7 +31,7 @@ import { input } from "./core/input.js";
 import { time } from "./core/time.js";
 import { events } from "./core/events.js";
 import { loadSettings, settings } from "./data/settings.js";
-import { IMPACT_JUICE, RETRO } from "./data/tuning.js";
+import { IMPACT_JUICE, LAUNCHER, RETRO } from "./data/tuning.js";
 import { clamp01, inverseLerp } from "./core/math.js";
 
 async function boot() {
@@ -237,6 +237,14 @@ async function boot() {
     },
     get launcherInitialYaw() {
       return launcher.initialYaw;
+    },
+    /** 발사대 요 피벗 실시간 보정 (월드 단위). 마음에 드는 값을 tuning.js에 적으면 됨. */
+    setYawPivot(x, z) {
+      LAUNCHER.yawPivotOffset[0] = x;
+      LAUNCHER.yawPivotOffset[1] = z;
+      launcher.applyAim();
+      launcher.snapRocketToMuzzle();
+      console.log(`yawPivotOffset = [${x}, ${z}]`);
     },
     scene,
     THREE,
