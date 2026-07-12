@@ -246,6 +246,14 @@ async function boot() {
       launcher.snapRocketToMuzzle();
       console.log(`yawPivotOffset = [${x}, ${z}]`);
     },
+    /** 발사대 피치(상하) 피벗 실시간 보정 (월드 단위 [y, z]). */
+    setPitchPivot(y, z) {
+      LAUNCHER.pitchPivotOffset[0] = y;
+      LAUNCHER.pitchPivotOffset[1] = z;
+      launcher.applyAim();
+      launcher.snapRocketToMuzzle();
+      console.log(`pitchPivotOffset = [${y}, ${z}]`);
+    },
     scene,
     THREE,
     aim(pitchDeg, yawDeg) {
