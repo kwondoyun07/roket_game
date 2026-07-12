@@ -130,19 +130,16 @@ export const LAUNCHER = {
   maxPitch: 10,
   launchFovPunch: 14,
   launchTrauma: 0.6,
-  // 요(yaw, 좌우) 회전 중심 수동 보정 [x, z] — 월드 단위.
-  // 원본 데이터 그대로면 [0, 0]이지만 총구(=카메라 기준점)가 회전축에서 약 0.1 벗어나 있어
-  // 조준 시 시점이 미세하게 흔들린다. 아래 값은 총구가 축 위에 오도록 보정한 값.
-  // 게임 실행 중 콘솔에서 __game.setYawPivot(x, z)로 실시간 조정 후 여기에 반영하면 된다.
-  yawPivotOffset: [0.07, -0.077],
-  // 피치(상하) 회전 중심 수동 보정 [y, z] — 월드 단위. [0, 0] = 원본(포탑 발치 기준).
-  // [1.82, 0] = 포신 지오메트리 중심(측정값) — 포신이 자기 중심에서 도는 자연스러운 느낌.
-  // 콘솔에서 __game.setPitchPivot(y, z)로 실시간 조정 가능.
-  pitchPivotOffset: [1.82, 0],
-  // 포탑(회전부) 휴지 위치 보정 [x, z] — 월드 단위. [0, 0] = 원본.
-  // 원본 모델은 포탑이 베이스 중심에서 약 0.15 비껴 마운트되어 있어,
-  // 축을 베이스 중심에 맞춰도 포탑이 그 주위를 돈다. 이 값으로 포탑 자체를 옮겨 맞춘다.
-  turretOffset: [0, 0],
+  // 발사대 회전 중심 보정 — tools/solve_pivot.mjs 로 기하학적으로 산출한 정확값.
+  //   원리: 요축·포탑중심을 둘 다 베이스(polySurface5) 기하 중심에 놓으면
+  //         축이 베이스 중심을 지나고(중심 회전) 포탑이 축 위에 있어(제자리 회전) 완전 중심 회전.
+  //   yawPivotOffset  = baseCenter.xz − yawAxisDefault.xz  (pCube10 월드 원점)
+  //   turretOffset    = baseCenter.xz − turretCenterDefault.xz (pCube10 서브트리 bbox 중심)
+  //   pitchPivotOffset = 포신 bbox 중심을 pCube10 로컬로 변환한 up/forward
+  // 실시간 재조정: __game.dev() 후 방향키, 데브 패널 [tuning.js 값 복사].
+  yawPivotOffset: [-0.1541, -0.0591],
+  pitchPivotOffset: [1.8205, 0.0007],
+  turretOffset: [-0.1409, -0.0501],
 };
 
 export const ENEMY = {
