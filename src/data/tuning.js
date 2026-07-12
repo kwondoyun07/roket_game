@@ -204,7 +204,7 @@ export const WIND = {
   minSpeed: 10,
   maxSpeed: 150,
   minVolume: 0.2,
-  maxVolume: 1.0,          // 원본 6.0은 클리핑 → 1로 클램프
+  maxVolume: 6.0,          // 원본 값 그대로 — lerp 결과를 clamp01 (속도 ~29에서 볼륨 최대 도달)
   minPitch: 0.8,
   maxPitch: 2.0,
 };

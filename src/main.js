@@ -278,6 +278,18 @@ async function boot() {
     },
     scene,
     THREE,
+    /** 테스트용: 로켓을 지정 위치·속도로 즉시 발사 상태로 만든다. */
+    hurl(pos, vel) {
+      rocket.alive = true;
+      rocket.kinematic = false;
+      rocket.enabled = true;
+      rocket.object.visible = true;
+      rocket.object.position.set(pos[0], pos[1], pos[2]);
+      rocket.velocity.set(vel[0], vel[1], vel[2]);
+      rocket.touchingIds = new Set();
+      launcher.fired = true;
+    },
+    pillars: () => handles.level.pillars,
     aim(pitchDeg, yawDeg) {
       launcher.pitch = pitchDeg;
       if (yawDeg !== undefined) launcher.yaw = yawDeg;

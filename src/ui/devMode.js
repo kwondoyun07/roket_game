@@ -34,22 +34,65 @@ export class DevMode {
     this.panel.style.display = v ? "block" : "none";
     this.launcher.setPivotVizVisible(v);
     if (v) {
-      // 고정 카메라: 회전축 바로 위에서 수직으로 내려다보는 톱다운 뷰
-      // (z에 미세 오프셋 — 수직 lookAt의 롤 특이점 회피, 화면 위 = 월드 -Z 고정)
+      // 자유 궤도 카메라 초기값: 발사대를 살짝 위에서 내려다봄
       const p = this.launcher.root.position;
-      window.__debugCam = {
-        pos: [p.x, p.y + 13, p.z + 0.02],
-        look: [p.x, p.y, p.z],
-      };
+      this.cam = { target: new THREE.Vector3(p.x, p.y + 1, p.z), yaw: 0, pitch: -85, dist: 13 };
+      this.computeCam();
       this.render();
     } else if (window.__debugCam) {
       window.__debugCam = null;
     }
-    console.log(v ? "[dev] ON — 방향키: 화면 기준 이동, 1=요 2=피치, Shift=×10" : "[dev] OFF");
+    console.log(v ? "[dev] ON — WASDQE 카메라 이동, JLIK 궤도, ZX 줌 / 방향키 피벗, 1·2·3 대상" : "[dev] OFF");
+  }
+
+  computeCam() {
+    const c = this.cam;
+    const yr = (c.yaw * Math.PI) / 180;
+    const pr = (c.pitch * Math.PI) / 180;
+    const fx = Math.cos(pr) * Math.sin(yr);
+    const fy = Math.sin(pr);
+    const fz = Math.cos(pr) * Math.cos(yr);
+    window.__debugCam = {
+      pos: [c.target.x - fx * c.dist, c.target.y - fy * c.dist, c.target.z - fz * c.dist],
+      look: [c.target.x, c.target.y, c.target.z],
+    };
+  }
+
+  handleCamKey(e) {
+    const c = this.cam;
+    if (!c) return false;
+    const m = e.shiftKey ? 3 : 1;
+    const pan = 0.6 * m, hgt = 0.6 * m, zoom = 1.2 * m, ang = 4 * m;
+    const yr = (c.yaw * Math.PI) / 180;
+    const fG = new THREE.Vector3(Math.sin(yr), 0, Math.cos(yr)); // 화면 전방(수평)
+    const right = new THREE.Vector3(Math.cos(yr), 0, -Math.sin(yr)); // 화면 오른쪽
+    switch (e.code) {
+      case "KeyW": c.target.addScaledVector(fG, pan); break;
+      case "KeyS": c.target.addScaledVector(fG, -pan); break;
+      case "KeyD": c.target.addScaledVector(right, pan); break;
+      case "KeyA": c.target.addScaledVector(right, -pan); break;
+      case "KeyE": c.target.y += hgt; break;
+      case "KeyQ": c.target.y -= hgt; break;
+      case "KeyZ": c.dist = Math.max(1.5, c.dist - zoom); break;
+      case "KeyX": c.dist += zoom; break;
+      case "KeyL": c.yaw += ang; break;
+      case "KeyJ": c.yaw -= ang; break;
+      case "KeyI": c.pitch = Math.min(89, c.pitch + ang); break;
+      case "KeyK": c.pitch = Math.max(-89, c.pitch - ang); break;
+      default: return false;
+    }
+    this.computeCam();
+    return true;
   }
 
   onKey(e) {
     if (!this.enabled) return;
+    // 카메라 이동 키 먼저 (WASDQE/JLIK/ZX)
+    if (this.handleCamKey(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const yaw = LAUNCHER.yawPivotOffset;
     const pitch = LAUNCHER.pitchPivotOffset;
     const turret = LAUNCHER.turretOffset;
@@ -109,7 +152,8 @@ export class DevMode {
       <div>${sel("pitch")} <span style="color:#33ffff">2. 피치(상하) 피벗</span> = ${p}</div>
       <div>${sel("turret")} <span style="color:#33ff55">3. 포탑 위치</span> = ${t}</div>
       <div style="opacity:0.75;margin-top:6px;">
-        방향키: 화면 기준 이동 · Shift: ×10 · 1/2/3: 대상 선택<br/>
+        <b>피벗</b> 방향키 이동 · Shift ×10 · 1/2/3 대상 선택<br/>
+        <b>카메라</b> WASD 이동 · Q/E 하강/상승 · Z/X 줌 · J/L 좌우회전 · I/K 상하회전<br/>
         <span style="color:#ffd940">노랑</span>=발사대 중심 ·
         <span style="color:#33ff55">초록</span>=포탑 중심 ·
         <span style="color:#ff33ff">마젠타</span>=요 축 ·

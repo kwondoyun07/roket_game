@@ -101,21 +101,23 @@ export class AudioManager {
   update(unscaledDt) {
     if (!this.ready) return;
     const r = this.rocket;
-    // booster: 페이드 + 피치 (원본 Update 로직)
+    // 원본은 사망(폭발) 시 로켓 GameObject를 SetActive(false) → 부스터·바람 오디오가 즉시 멈춘다(r.alive 게이트).
+
+    // booster (RocketController): 볼륨 페이드 + 피치 = lerp(1.6, 3.0, speed/150) 직접 설정
     const thrusting = r.isThrusting && r.alive;
     const targetVol = thrusting ? AUDIO.booster.volume : 0;
     const fade = thrusting ? ROCKET.boosterFadeIn : ROCKET.boosterFadeOut;
     this.boosterVol = moveTowards(this.boosterVol, targetVol, (AUDIO.booster.volume / Math.max(fade, 0.001)) * unscaledDt);
-    if (this.boosterGain) this.boosterGain.gain.value = this.boosterVol;
+    if (this.boosterGain) this.boosterGain.gain.value = r.alive ? this.boosterVol : 0;
     if (this.boosterNode) {
       const t = clamp01(r.speed / Math.max(0.01, ROCKET.pitchAtSpeed));
-      this.boosterNode.playbackRate.value =
-        AUDIO.booster.basePitch * lerp(ROCKET.boosterMinPitch, ROCKET.boosterMaxPitch, t) / 1.6;
+      this.boosterNode.playbackRate.value = lerp(ROCKET.boosterMinPitch, ROCKET.boosterMaxPitch, t);
     }
-    // wind
+
+    // wind (DynamicWindAudio): 볼륨 = clamp01(lerp(0.2, 6.0, t)) → 속도 ~29에서 최대, 피치 lerp(0.8, 2.0, t)
     if (this.windGain && this.windNode) {
       const t = clamp01(inverseLerp(WIND.minSpeed, WIND.maxSpeed, r.speed));
-      this.windGain.gain.value = lerp(WIND.minVolume, WIND.maxVolume, t) * (r.alive ? 1 : 0.3);
+      this.windGain.gain.value = r.alive ? clamp01(lerp(WIND.minVolume, WIND.maxVolume, t)) : 0;
       this.windNode.playbackRate.value = lerp(WIND.minPitch, WIND.maxPitch, t);
     }
   }
