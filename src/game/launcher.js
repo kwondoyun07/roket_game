@@ -55,17 +55,22 @@ export class Launcher {
     // pitch(X축 회전)는 미러 불변.
     if (this.yawPart) {
       this.yawPart.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(this.yaw));
-      // 피벗 보정: 회전축을 LAUNCHER.yawPivotOffset(월드 단위 [x,z])만큼 옮긴다.
-      // 노드 원점 대신 P 주위로 Δθ 회전한 위치로 노드를 이동시키는 방식 — 휴지 자세(Δθ=0)는 불변.
+      // 두 개의 독립 보정:
+      //   turretOffset  = 포탑(회전부) 휴지 위치를 옮김 (몸체를 베이스 중심으로 이동)
+      //   yawPivotOffset = 회전축(피벗)을 옮김 (P 주위로 Δθ 회전한 위치로 노드를 이동)
+      const [tx, tz] = LAUNCHER.turretOffset;
       const [ox, oz] = LAUNCHER.yawPivotOffset;
-      if (ox !== 0 || oz !== 0) {
+      const rest = new THREE.Vector3(
+        this.yawPos0.x + tx / this.rootScale, this.yawPos0.y, this.yawPos0.z + tz / this.rootScale,
+      );
+      if (ox !== 0 || oz !== 0 || tx !== 0 || tz !== 0) {
         const pivot = new THREE.Vector3(
           this.yawPos0.x + ox / this.rootScale, this.yawPos0.y, this.yawPos0.z + oz / this.rootScale,
         );
         const dq = new THREE.Quaternion().setFromAxisAngle(
           new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(this.yaw - this.initialYaw),
         );
-        this.yawPart.position.copy(this.yawPos0).sub(pivot).applyQuaternion(dq).add(pivot);
+        this.yawPart.position.copy(rest).sub(pivot).applyQuaternion(dq).add(pivot);
       } else {
         this.yawPart.position.copy(this.yawPos0);
       }
@@ -122,17 +127,20 @@ export class Launcher {
     };
     this.viz = {
       group: new THREE.Group(),
-      yawLine: mkLine(0xff33ff),   // 마젠타 세로선 = 요(좌우) 회전축
+      yawLine: mkLine(0xff33ff),     // 마젠타 세로선 = 요(좌우) 회전축
       yawDot: mkDot(0xff33ff),
-      pitchLine: mkLine(0x33ffff), // 시안 가로선 = 피치(상하) 회전축
+      pitchLine: mkLine(0x33ffff),   // 시안 가로선 = 피치(상하) 회전축
       pitchDot: mkDot(0x33ffff),
-      baseLine: mkLine(0xffd940),  // 노란 세로선 = 발사대(베이스) 기하 중심
+      baseLine: mkLine(0xffd940),    // 노란 세로선 = 발사대(베이스) 기하 중심
       baseDot: mkDot(0xffd940),
+      turretLine: mkLine(0x33ff55),  // 초록 세로선 = 포탑(회전부) 몸체 중심
+      turretDot: mkDot(0x33ff55),
     };
     this.viz.group.add(
       this.viz.yawLine, this.viz.yawDot,
       this.viz.pitchLine, this.viz.pitchDot,
       this.viz.baseLine, this.viz.baseDot,
+      this.viz.turretLine, this.viz.turretDot,
     );
     this.viz.group.visible = false;
     scene.add(this.viz.group);
@@ -147,6 +155,12 @@ export class Launcher {
     pos.setXYZ(1, this.baseCenter.x, this.baseCenter.y + 6, this.baseCenter.z);
     pos.needsUpdate = true;
     this.viz.baseDot.position.set(this.baseCenter.x, this.baseCenter.y + 1.67, this.baseCenter.z);
+
+    // 포탑(pCube10 서브트리) 몸체 중심 — 현재 자세에서 1회 계산해 기준점으로 저장.
+    // 이후 turretOffset 변화량만큼 평행이동해 표시(회전 시 드리프트 없음).
+    const turretBox = new THREE.Box3().setFromObject(this.yawPart);
+    this.turretCenter0 = turretBox.getCenter(new THREE.Vector3());
+    this.turretOffset0 = [...LAUNCHER.turretOffset];
   }
 
   /** 매 프레임 (표시 중일 때만 비용 발생) */
@@ -179,6 +193,16 @@ export class Launcher {
     pos.setXYZ(1, pitchPivot.x + xAxis.x * 2.5, pitchPivot.y + xAxis.y * 2.5, pitchPivot.z + xAxis.z * 2.5);
     pos.needsUpdate = true;
     this.viz.pitchDot.position.copy(pitchPivot);
+
+    // 포탑 중심: 기준점 + turretOffset 변화량 (월드 단위 X/Z 평행이동)
+    const tc = this.turretCenter0;
+    const tcx = tc.x + (LAUNCHER.turretOffset[0] - this.turretOffset0[0]);
+    const tcz = tc.z + (LAUNCHER.turretOffset[1] - this.turretOffset0[1]);
+    pos = this.viz.turretLine.geometry.attributes.position;
+    pos.setXYZ(0, tcx, this.baseCenter.y - 1, tcz);
+    pos.setXYZ(1, tcx, this.baseCenter.y + 6, tcz);
+    pos.needsUpdate = true;
+    this.viz.turretDot.position.set(tcx, this.baseCenter.y + 1.5, tcz);
   }
 
   /** 렌더 프레임마다 (발사 전만 의미 있음) */

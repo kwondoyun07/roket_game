@@ -259,6 +259,15 @@ async function boot() {
       launcher.setPivotVizVisible(true);
       console.log(`pitchPivotOffset = [${y}, ${z}]`);
     },
+    /** 포탑(회전부) 휴지 위치 실시간 보정 (월드 단위 [x, z]). */
+    setTurretOffset(x, z) {
+      LAUNCHER.turretOffset[0] = x;
+      LAUNCHER.turretOffset[1] = z;
+      launcher.applyAim();
+      launcher.snapRocketToMuzzle();
+      launcher.setPivotVizVisible(true);
+      console.log(`turretOffset = [${x}, ${z}]`);
+    },
     /** 회전 중심 시각화 토글 — 마젠타=요 축, 시안=피치 축, 노랑=발사대 중심 */
     showPivots(v = true) {
       launcher.setPivotVizVisible(v);
