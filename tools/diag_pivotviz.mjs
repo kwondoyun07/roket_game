@@ -18,9 +18,18 @@ await page.click("#click-to-start").catch(() => {});
 await page.evaluate(() => {
   window.__game?.allowUnlockedPlay(true);
   window.__game?.dev(true);
-  window.__debugCam = { pos: [16.46 + 6, 1.5, -139.59 + 6], look: [16.46, -0.5, -139.59] };
 });
 await new Promise((r) => setTimeout(r, 600));
 await page.screenshot({ path: "tools/shots_struct/pivot_viz.png" });
+
+// 화면 기준 이동 확인: → 4번 (핑크 축이 화면 오른쪽으로만 이동해야 함)
+for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+await new Promise((r) => setTimeout(r, 300));
+await page.screenshot({ path: "tools/shots_struct/pivot_viz_right.png" });
+
+// 조준 회전 시 축 고정 확인
+await page.evaluate(() => window.__game.aim(0, window.__game.launcherInitialYaw + 90));
+await new Promise((r) => setTimeout(r, 300));
+await page.screenshot({ path: "tools/shots_struct/pivot_viz_aimed.png" });
 await browser.close();
 console.log("done");

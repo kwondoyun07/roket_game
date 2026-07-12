@@ -1,16 +1,21 @@
 // 데브모드 — 발사대 회전 중심 튜닝 도구.
 // 콘솔에서 __game.dev() 로 토글. 켜면:
-//   · 회전축 시각화 (마젠타 세로선 = 요 축, 시안 가로선 = 피치 축)
-//   · 방향키로 선택된 피벗 이동 (Shift = ×10), 1/2 키로 요/피치 선택
+//   · 카메라를 고정 시점으로 전환 (포탑이 축을 중심으로 도는 게 그대로 보임)
+//   · 회전축 시각화 (마젠타 = 요 축, 시안 = 피치 축, 노랑 = 발사대 중심)
+//   · 방향키로 선택된 피벗을 "화면 기준"으로 이동 (Shift = ×10), 1/2 키로 요/피치 선택
 //   · 패널의 [복사] 버튼으로 tuning.js에 붙여넣을 값 클립보드 복사
 
+import * as THREE from "three";
 import { LAUNCHER } from "../data/tuning.js";
 
 const STEP = 0.01;
+const _right = new THREE.Vector3();
+const _fwd = new THREE.Vector3();
 
 export class DevMode {
-  constructor(uiRoot, launcher) {
+  constructor(uiRoot, launcher, camera) {
     this.launcher = launcher;
+    this.camera = camera;
     this.enabled = false;
     this.target = "yaw"; // "yaw" | "pitch"
 
@@ -28,8 +33,18 @@ export class DevMode {
     this.enabled = v;
     this.panel.style.display = v ? "block" : "none";
     this.launcher.setPivotVizVisible(v);
-    if (v) this.render();
-    console.log(v ? "[dev] ON — 방향키로 피벗 이동, 1=요 2=피치, Shift=×10" : "[dev] OFF");
+    if (v) {
+      // 고정 카메라: 발사대를 비스듬히 내려다보는 시점
+      const p = this.launcher.root.position;
+      window.__debugCam = {
+        pos: [p.x + 6, p.y + 5, p.z + 6],
+        look: [p.x, p.y + 1, p.z],
+      };
+      this.render();
+    } else if (window.__debugCam) {
+      window.__debugCam = null;
+    }
+    console.log(v ? "[dev] ON — 방향키: 화면 기준 이동, 1=요 2=피치, Shift=×10" : "[dev] OFF");
   }
 
   onKey(e) {
@@ -39,17 +54,33 @@ export class DevMode {
     const step = (e.shiftKey ? 10 : 1) * STEP;
     let handled = true;
 
+    // 화면 기준 축 (카메라 오른쪽/전방을 수평면에 투영)
+    _right.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    _right.y = 0;
+    _right.normalize();
+    this.camera.getWorldDirection(_fwd);
+    _fwd.y = 0;
+    _fwd.normalize();
+
     if (e.code === "Digit1") this.target = "yaw";
     else if (e.code === "Digit2") this.target = "pitch";
     else if (this.target === "yaw") {
-      // 요 피벗 [x, z]: ←→ = x, ↑↓ = z
-      if (e.code === "ArrowLeft") yaw[0] -= step;
-      else if (e.code === "ArrowRight") yaw[0] += step;
-      else if (e.code === "ArrowUp") yaw[1] -= step;
-      else if (e.code === "ArrowDown") yaw[1] += step;
-      else handled = false;
+      // 요 피벗 [x, z]: 화면 기준 — ←→ = 화면 좌우, ↑↓ = 화면 안쪽/바깥쪽
+      if (e.code === "ArrowLeft") {
+        yaw[0] -= _right.x * step;
+        yaw[1] -= _right.z * step;
+      } else if (e.code === "ArrowRight") {
+        yaw[0] += _right.x * step;
+        yaw[1] += _right.z * step;
+      } else if (e.code === "ArrowUp") {
+        yaw[0] += _fwd.x * step;
+        yaw[1] += _fwd.z * step;
+      } else if (e.code === "ArrowDown") {
+        yaw[0] -= _fwd.x * step;
+        yaw[1] -= _fwd.z * step;
+      } else handled = false;
     } else {
-      // 피치 피벗 [y, z]: ↑↓ = y(높이), ←→ = z(앞뒤)
+      // 피치 피벗 [y, z]: ↑↓ = 높이, ←→ = 포신 앞뒤
       if (e.code === "ArrowUp") pitch[0] += step;
       else if (e.code === "ArrowDown") pitch[0] -= step;
       else if (e.code === "ArrowLeft") pitch[1] -= step;
@@ -73,10 +104,16 @@ export class DevMode {
     const p = this.fmt(LAUNCHER.pitchPivotOffset);
     const sel = (t) => (this.target === t ? "▶" : "&nbsp;");
     this.panel.innerHTML = `
-      <div style="color:#ff33ff;font-weight:bold;margin-bottom:6px;">DEV MODE — 회전 중심 튜닝</div>
-      <div>${sel("yaw")} <span style="color:#ff33ff">1. 요(좌우) 피벗 [x, z]</span> = ${y}</div>
-      <div>${sel("pitch")} <span style="color:#33ffff">2. 피치(상하) 피벗 [y, z]</span> = ${p}</div>
-      <div style="opacity:0.75;margin-top:6px;">방향키: 이동 · Shift: ×10 · 1/2: 대상 선택</div>
+      <div style="color:#ff33ff;font-weight:bold;margin-bottom:6px;">DEV MODE — 회전 중심 튜닝 (고정 카메라)</div>
+      <div>${sel("yaw")} <span style="color:#ff33ff">1. 요(좌우) 피벗</span> = ${y}</div>
+      <div>${sel("pitch")} <span style="color:#33ffff">2. 피치(상하) 피벗</span> = ${p}</div>
+      <div style="opacity:0.75;margin-top:6px;">
+        방향키: 화면 기준 이동 · Shift: ×10 · 1/2: 대상 선택<br/>
+        <span style="color:#ffd940">노랑</span>=발사대 중심 ·
+        <span style="color:#ff33ff">마젠타</span>=요 축 ·
+        <span style="color:#33ffff">시안</span>=피치 축<br/>
+        마우스로 조준하면 축 중심 회전을 확인할 수 있음
+      </div>
       <button id="dev-copy" style="margin-top:8px;font:inherit;padding:3px 10px;cursor:pointer;background:#222;color:#fff;border:1px solid #666;">tuning.js 값 복사</button>
       <button id="dev-close" style="margin-top:8px;margin-left:6px;font:inherit;padding:3px 10px;cursor:pointer;background:#222;color:#fff;border:1px solid #666;">닫기</button>
     `;

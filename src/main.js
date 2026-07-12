@@ -81,7 +81,7 @@ async function boot() {
   const comboHud = new ComboHud(uiRoot);
   const indicator = new CheckpointIndicator(uiRoot, checkpoints, camera, rocket);
   const panel = new SettingsPanel(uiRoot, { checkpointManager: checkpoints });
-  const devMode = new DevMode(uiRoot, launcher);
+  const devMode = new DevMode(uiRoot, launcher, camera);
 
   // ImpactJuice: 폭발 → 거리 감쇠 트라우마
   events.on("exploded", (pos) => {
