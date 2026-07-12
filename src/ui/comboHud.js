@@ -85,6 +85,11 @@ export class ComboHud {
     this.popups.push({ el, t: 0, tilt, jy });
   }
 
+  clearPopups() {
+    for (const p of this.popups) p.el.remove();
+    this.popups = [];
+  }
+
   /** unscaled dt */
   update(dt) {
     const POP = 0.22, HOLD = 0.55, FADE = 0.55;

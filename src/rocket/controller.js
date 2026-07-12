@@ -72,6 +72,7 @@ export class RocketController {
     this.noseDir.copy(UP).applyQuaternion(quaternion);
     this.velocity.set(0, 0, 0);
     this.accel.set(0, 0, 0);
+    this.touchingIds = new Set();
     this.alive = true;
     this.kinematic = true;
     this.enabled = false;

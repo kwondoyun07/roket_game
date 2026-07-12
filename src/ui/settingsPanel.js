@@ -124,11 +124,10 @@ export class SettingsPanel {
   /** 매 프레임 */
   update() {
     if (input.justPressed("Tab")) this.setOpen(!this.open);
-    // 포인터락이 풀렸는데 패널이 닫혀 있으면 일시정지 유지 (Esc 이탈 안전 처리)
-    if (!this.open && !input.pointerLocked) {
-      time.paused = true;
-    } else if (!this.open) {
-      time.paused = false;
+    // 패널이 닫혀 있을 때: 포인터락이 풀려 있으면 일시정지 (Esc 이탈·시작 전 안전 처리)
+    // allowUnlockedPlay는 자동화 테스트용 우회 플래그.
+    if (!this.open) {
+      time.paused = !input.pointerLocked && !this.allowUnlockedPlay;
     }
   }
 }

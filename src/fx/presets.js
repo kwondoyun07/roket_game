@@ -168,18 +168,24 @@ export class MissileFx {
   }
 
   update(dt) {
-    // 활성화된 미사일 꼬리에서 방출 (이미터 하나를 돌려씀)
+    // 활성화된 미사일 꼬리에서 방출 (이미터 하나를 돌려씀).
+    // 총 방출은 260/s 예산으로 클램프하고 미사일들에 라운드로빈 분배.
     this._accum += 260 * dt;
     let budget = Math.floor(this._accum);
-    this._accum -= budget;
     const act = this.enemies.missiles.filter((m) => m.activated && !m.dead);
     if (act.length > 0 && budget > 0) {
-      const per = Math.max(1, Math.floor(budget / act.length));
-      for (const m of act) {
+      this._accum -= budget;
+      this._rr = (this._rr ?? 0) % act.length;
+      while (budget > 0) {
+        const m = act[this._rr];
         this.trail.origin.copy(m.object.position).addScaledVector(m.up, -0.8);
         this.trail.direction.copy(m.up).negate();
-        this.trail.burst(per);
+        this.trail.burst(1);
+        budget--;
+        this._rr = (this._rr + 1) % act.length;
       }
+    } else if (this._accum > 4) {
+      this._accum = 4; // 미사일 없을 때 예산 누적 방지
     }
     this.trail.update(dt);
   }

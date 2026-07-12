@@ -10,16 +10,20 @@ const UP = new THREE.Vector3(0, 1, 0);
 const _to = new THREE.Vector3();
 const _rel = new THREE.Vector3();
 
+// 지오메트리/머티리얼은 모듈 공유 (미사일마다 생성하면 dispose 누수)
+const _bodyMat = new THREE.MeshStandardMaterial({ color: 0x8a1f1f, roughness: 0.5 });
+const _tipMat = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.4 });
+const _bodyGeo = new THREE.CylinderGeometry(0.18, 0.18, 1.2, 10);
+const _tipGeo = new THREE.ConeGeometry(0.18, 0.45, 10);
+const _finGeo = new THREE.BoxGeometry(0.5, 0.3, 0.03);
+
 function buildMissileMesh() {
   const group = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8a1f1f, roughness: 0.5 });
-  const tipMat = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.4 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.2, 10), bodyMat);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45, 10), tipMat);
+  const body = new THREE.Mesh(_bodyGeo, _bodyMat);
+  const tip = new THREE.Mesh(_tipGeo, _tipMat);
   tip.position.y = 0.82;
-  const finGeo = new THREE.BoxGeometry(0.5, 0.3, 0.03);
   for (let i = 0; i < 4; i++) {
-    const fin = new THREE.Mesh(finGeo, tipMat);
+    const fin = new THREE.Mesh(_finGeo, _tipMat);
     fin.position.y = -0.5;
     fin.rotation.y = (i * Math.PI) / 2;
     fin.translateZ(0.14);

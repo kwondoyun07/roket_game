@@ -97,7 +97,6 @@ async function boot() {
       new THREE.Vector3().fromArray(handles.level.roots.rocket.pos),
       new THREE.Quaternion().fromArray(handles.level.roots.rocket.quat),
     );
-    rocket.wasColliding = false;
     timer.reset();
     fuel.reset();
     checkpoints.reset();
@@ -109,6 +108,13 @@ async function boot() {
     rocketFx.reset();
     burstFx.reset();
     missileFx.reset();
+    // 트랜지언트 연출 상태도 초기화 (원본은 씬 리로드라 전부 리셋됨)
+    shake.trauma = 0;
+    speedFov.punch = 0;
+    time.hitStopRemaining = 0;
+    time.slowMoTarget = 1;
+    time.slowMoCurrent = 1;
+    comboHud.clearPopups();
     events.emit("restart");
   }
 
@@ -116,7 +122,7 @@ async function boot() {
   const startOverlay = document.getElementById("click-to-start");
   startOverlay.addEventListener("click", async () => {
     startOverlay.style.display = "none";
-    input.requestLock();
+    if (!panel.open) input.requestLock();
     await audio.init();
   });
   canvas.addEventListener("click", () => {
@@ -151,13 +157,19 @@ async function boot() {
     panel.update();
     if (input.justPressed("KeyR") && !panel.open) restart();
 
-    launcher.update();
-    rocket.update();
+    // 일시정지(설정 패널·포인터락 이탈·시작 전) 중에는 게임플레이 입력 차단
+    const active = !time.paused;
+    if (active) {
+      launcher.update();
+      rocket.update();
+    }
 
     const { dt } = time.advance(rawDt, fixedStep);
 
-    timer.update(dt);
-    fuel.update(dt);
+    if (active) {
+      timer.update(dt);
+      fuel.update(dt);
+    }
 
     rig.update(rawDt);
     shake.apply(rawDt);
@@ -201,6 +213,9 @@ async function boot() {
       };
     },
     restart,
+    allowUnlockedPlay(v) {
+      panel.allowUnlockedPlay = v;
+    },
     aim(pitchDeg, yawDeg) {
       launcher.pitch = pitchDeg;
       if (yawDeg !== undefined) launcher.yaw = yawDeg;

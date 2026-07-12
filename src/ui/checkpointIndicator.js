@@ -9,6 +9,8 @@ const NEAREST_COLOR = "rgba(255,255,255,1)";
 const EDGE_MARGIN = 60;
 const _p = new THREE.Vector3();
 const _dir = new THREE.Vector3();
+const _camFwd = new THREE.Vector3();
+const _toCp = new THREE.Vector3();
 
 export class CheckpointIndicator {
   constructor(uiRoot, manager, camera, rocket) {
@@ -64,10 +66,12 @@ export class CheckpointIndicator {
       }
     }
 
+    this.camera.getWorldDirection(_camFwd);
     for (const cp of remaining) {
       const ind = this.getIndicator(cp);
       _p.copy(cp.pos).project(this.camera);
-      const infront = _p.z < 1;
+      // 원본과 동일: 카메라 전방 반평면 판정 (NDC z는 far plane 밖에서 오판)
+      const infront = _toCp.copy(cp.pos).sub(this.camera.position).dot(_camFwd) > 0;
       let sx = (_p.x * 0.5 + 0.5) * w;
       let sy = (-_p.y * 0.5 + 0.5) * h;
       if (!infront) {

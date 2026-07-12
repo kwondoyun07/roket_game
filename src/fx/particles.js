@@ -3,6 +3,12 @@
 
 import * as THREE from "three";
 
+// spawnOne 핫패스용 스크래치 벡터 (프레임당 수천 회 호출 — 할당 금지)
+const _dir = new THREE.Vector3();
+const _o1 = new THREE.Vector3();
+const _t1 = new THREE.Vector3();
+const _t2 = new THREE.Vector3();
+
 let _softTex = null;
 export function softCircleTexture() {
   if (_softTex) return _softTex;
@@ -96,17 +102,17 @@ export class Emitter {
     if (this.alive >= this.opts.max) return;
     const i = this.alive++;
     const o = this.opts;
-    // 원뿔 방향 랜덤
+    // 원뿔 방향 랜덤 (스크래치 벡터 재사용 — 단일 스레드 동기 호출이라 안전)
     const spread = o.spread;
-    const dir = new THREE.Vector3().copy(this.direction);
+    const dir = _dir.copy(this.direction);
     if (spread > 0) {
       const a = Math.random() * Math.PI * 2;
       const r = Math.tan(spread) * Math.sqrt(Math.random());
-      const ortho1 = new THREE.Vector3(1, 0, 0);
-      if (Math.abs(dir.x) > 0.9) ortho1.set(0, 1, 0);
-      const t1 = new THREE.Vector3().crossVectors(dir, ortho1).normalize();
-      const t2 = new THREE.Vector3().crossVectors(dir, t1);
-      dir.addScaledVector(t1, Math.cos(a) * r).addScaledVector(t2, Math.sin(a) * r).normalize();
+      _o1.set(1, 0, 0);
+      if (Math.abs(dir.x) > 0.9) _o1.set(0, 1, 0);
+      _t1.crossVectors(dir, _o1).normalize();
+      _t2.crossVectors(dir, _t1);
+      dir.addScaledVector(_t1, Math.cos(a) * r).addScaledVector(_t2, Math.sin(a) * r).normalize();
     }
     const speed = o.speed[0] + Math.random() * (o.speed[1] - o.speed[0]);
     this.positions[i * 3] = this.origin.x;
@@ -165,9 +171,18 @@ export class Emitter {
     this.alive = n;
     const geo = this.points.geometry;
     geo.setDrawRange(0, this.alive);
-    geo.attributes.position.needsUpdate = true;
-    geo.attributes.color.needsUpdate = true;
-    geo.attributes.size.needsUpdate = true;
+    // alive 분량만 업로드, 0이면 업로드 자체를 생략 (drawRange 0이라 stale 데이터는 안 보임)
+    if (this.alive > 0) {
+      const pos = geo.attributes.position;
+      const col = geo.attributes.color;
+      const size = geo.attributes.size;
+      pos.addUpdateRange(0, this.alive * 3);
+      col.addUpdateRange(0, this.alive * 4);
+      size.addUpdateRange(0, this.alive);
+      pos.needsUpdate = true;
+      col.needsUpdate = true;
+      size.needsUpdate = true;
+    }
   }
 
   copyParticle(from, to) {

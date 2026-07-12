@@ -38,8 +38,9 @@ await page.goto(url, { waitUntil: "networkidle2", timeout: 30000 });
 await new Promise((r) => setTimeout(r, 2500));
 await page.screenshot({ path: `${outDir}/01_loaded.png` });
 
-// 시작 오버레이 클릭 (포인터락은 headless에서 안 되지만 오버레이는 사라짐)
+// 시작 오버레이 클릭 (포인터락은 headless에서 안 되므로 테스트용 우회 플래그 사용)
 await page.click("#click-to-start").catch(() => {});
+await page.evaluate(() => window.__game?.allowUnlockedPlay(true));
 await new Promise((r) => setTimeout(r, 1500));
 await page.screenshot({ path: `${outDir}/02_started.png` });
 
