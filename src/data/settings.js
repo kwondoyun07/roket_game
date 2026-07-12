@@ -18,6 +18,9 @@ export const settings = {
   checkpointsEnabled: CHECKPOINTS.enabled,
   // 연출
   retroFilter: false, // 480×240 레트로 픽셀 필터 (기본 OFF)
+  // 원본 씬에서 EnemyMissileLauncher가 비활성이라 레퍼런스에는 적 미사일이 없음.
+  // 만들어둔 기능이므로 옵션으로만 제공 (기본 OFF = 원본과 동일).
+  enemyMissiles: false,
   // 카메라 줌 (원본 settings.zoom)
   zoom: 6,
 };
@@ -38,6 +41,7 @@ const BOOL_KEYS = [
   ["comboTextVisible", "settings.comboText"],
   ["checkpointsEnabled", "settings.checkpointsEnabled"],
   ["retroFilter", "settings.retroFilter"],
+  ["enemyMissiles", "settings.enemyMissiles"],
 ];
 
 export function loadSettings() {

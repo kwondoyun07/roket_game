@@ -6,12 +6,20 @@ import { COLORS } from "./data/tuning.js";
 
 const texLoader = new THREE.TextureLoader();
 
+// 원본 프로토타입 그리드 셰이더 머티리얼의 실제 색상 (셰이더그래프 난독화 프로퍼티에서 추출)
+const PROTOTYPE_COLORS = {
+  Black_Prototype: { base: COLORS.pillarBase, line: COLORS.pillarLine },
+  Dark_Gray_Prototype: { base: COLORS.groundBase, line: COLORS.groundLine },
+  Orange_Prototype: { base: COLORS.orangeBase, line: COLORS.orangeLine },
+};
+
 /** 월드좌표 기반 triplanar 그리드 머티리얼 (원본 프로토타입 셰이더 재현) */
 export function createGridMaterial(baseColor, lineColor) {
   const mat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(...baseColor),
     roughness: 0.75,
     metalness: 0,
+    side: THREE.DoubleSide,
   });
   const gridTex = texLoader.load("assets/textures/1x1_grid_quarter_lines_numbered.png");
   gridTex.wrapS = gridTex.wrapT = THREE.RepeatWrapping;
@@ -63,8 +71,12 @@ function buildNodeTree(node, geomMap) {
   group.scale.fromArray(node.scale);
   if (node.meshes) {
     for (const m of node.meshes) {
-      const entry = geomMap.get(m.geom);
-      if (!entry) continue;
+      // GLTFLoader가 노드 이름을 sanitize하므로 (공백/괄호 제거) 같은 규칙으로 조회
+      const entry = geomMap.get(THREE.PropertyBinding.sanitizeNodeName(m.geom));
+      if (!entry) {
+        console.warn("GLB에서 지오메트리를 찾지 못함:", m.geom);
+        continue;
+      }
       const mesh = new THREE.Mesh(entry.geometry, entry.material);
       mesh.name = m.geom;
       group.add(mesh);
@@ -81,13 +93,23 @@ export async function loadLevel(scene, world) {
     new GLTFLoader().loadAsync("assets/models/meshes.glb"),
   ]);
 
-  // GLB의 지오메트리·머티리얼을 노드 이름으로 색인
+  // GLB의 지오메트리·머티리얼을 노드 이름으로 색인.
+  // *_Prototype 머티리얼은 원본 그리드 셰이더 재현 머티리얼로 교체 (공유 캐시).
   const geomMap = new Map();
+  const protoCache = new Map();
   gltf.scene.traverse((o) => {
-    if (o.isMesh) {
-      o.material.side = THREE.DoubleSide;
-      geomMap.set(o.name, { geometry: o.geometry, material: o.material });
+    if (!o.isMesh) return;
+    let material = o.material;
+    const proto = PROTOTYPE_COLORS[material.name];
+    if (proto) {
+      if (!protoCache.has(material.name)) {
+        protoCache.set(material.name, createGridMaterial(proto.base, proto.line));
+      }
+      material = protoCache.get(material.name);
+    } else {
+      material.side = THREE.DoubleSide;
     }
+    geomMap.set(o.name, { geometry: o.geometry, material });
   });
 
   const handles = { level: levelRes, geomMap, colliderIds: {} };
@@ -181,14 +203,19 @@ export async function loadLevel(scene, world) {
     group.position.fromArray(cp.pos);
     group.quaternion.fromArray(cp.quat);
     const ringColor = new THREE.Color(...COLORS.checkpointRing);
+    // 원본은 파티클로 그린 두껍고 뿌연 흰 링 — 두꺼운 발광 토러스 + 옅은 외곽 토러스로 근사
     const torus = new THREE.Mesh(
-      new THREE.TorusGeometry(cp.radius, 0.12, 10, 48),
-      new THREE.MeshStandardMaterial({
-        color: ringColor, emissive: ringColor, emissiveIntensity: 1.4,
-        transparent: true, opacity: 0.9,
+      new THREE.TorusGeometry(cp.radius, 0.3, 12, 56),
+      new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.95 }),
+    );
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(cp.radius, 0.65, 12, 56),
+      new THREE.MeshBasicMaterial({
+        color: ringColor, transparent: true, opacity: 0.25,
+        blending: THREE.AdditiveBlending, depthWrite: false,
       }),
     );
-    group.add(torus);
+    group.add(torus, halo);
     scene.add(group);
     return {
       index: i,

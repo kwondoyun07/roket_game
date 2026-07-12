@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { ENEMY, EXPLOSION, GRAVITY, ROCKET } from "../data/tuning.js";
 import { events } from "../core/events.js";
+import { settings } from "../data/settings.js";
 import { explodeRocket } from "../physics/world.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -132,12 +133,20 @@ export class EnemySpawners {
   }
 
   fixedStep(dt) {
-    for (const s of this.spawners) {
-      s.timer += dt;
-      if (s.timer >= ENEMY.spawnInterval) {
-        s.timer = 0;
-        this.missiles.push(new Missile(this.scene, s.pos, s.quat));
-        events.emit("missileSpawned", s);
+    // 기본 비활성 (원본 씬의 EnemyMissileLauncher가 비활성 = 레퍼런스에 적 미사일 없음).
+    // 설정에서 켠 경우에도 발사대 조준 중(kinematic)에는 스폰하지 않는다.
+    if (!settings.enemyMissiles) {
+      if (this.missiles.length) this.reset();
+      return;
+    }
+    if (!this.rocket.kinematic && this.rocket.alive) {
+      for (const s of this.spawners) {
+        s.timer += dt;
+        if (s.timer >= ENEMY.spawnInterval) {
+          s.timer = 0;
+          this.missiles.push(new Missile(this.scene, s.pos, s.quat));
+          events.emit("missileSpawned", s);
+        }
       }
     }
     for (const m of this.missiles) {

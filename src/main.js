@@ -183,9 +183,16 @@ async function boot() {
       fuel.update(dt);
     }
 
-    rig.update(rawDt);
-    shake.apply(rawDt);
-    speedFov.update(rawDt);
+    if (window.__debugCam) {
+      // 진단용 고정 카메라 (rig 무시)
+      const c = window.__debugCam;
+      camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
+      camera.lookAt(c.look[0], c.look[1], c.look[2]);
+    } else {
+      rig.update(rawDt);
+      shake.apply(rawDt);
+      speedFov.update(rawDt);
+    }
 
     rocketFx.update(dt);
     burstFx.update(dt);
@@ -228,6 +235,11 @@ async function boot() {
     allowUnlockedPlay(v) {
       panel.allowUnlockedPlay = v;
     },
+    get launcherInitialYaw() {
+      return launcher.initialYaw;
+    },
+    scene,
+    THREE,
     aim(pitchDeg, yawDeg) {
       launcher.pitch = pitchDeg;
       if (yawDeg !== undefined) launcher.yaw = yawDeg;

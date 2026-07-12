@@ -200,11 +200,14 @@ export const RETRO = { width: 480, height: 240 };
 
 export const COLORS = {
   background: [0.0, 0.12327, 0.18491],
-  pillarBase: [0.017, 0.017, 0.024],
+  pillarBase: [0.0168, 0.0168, 0.0242],
   pillarLine: [1, 1, 1],
-  groundBase: [0.065, 0.08, 0.098],
-  groundLine: [0, 0, 0],
-  checkpointRing: [0.3, 0.7, 1.0],
+  groundBase: [0.0648, 0.0802, 0.0976],
+  groundLine: [0.55, 0.58, 0.62], // 원본은 노멀맵 홈이 빛을 받아 밝게 보임 — 밝은 라인으로 근사
+
+  orangeBase: [0.9131, 0.2542, 0.1413], // Orange_Prototype (구조물)
+  orangeLine: [0, 0, 0],
+  checkpointRing: [1.0, 1.0, 1.0], // 원본: 흰색 파티클 링
   trick: [1, 0.85, 0.25],
   bank: [0.35, 1, 0.55],
   bail: [1, 0.35, 0.35],

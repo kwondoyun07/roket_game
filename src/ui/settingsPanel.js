@@ -38,6 +38,7 @@ export class SettingsPanel {
     this.addToggle("Invert yaw", "invertYaw");
     this.addToggle("Combo text", "comboTextVisible");
     this.addToggle("Retro pixel filter", "retroFilter");
+    this.addToggle("Enemy missiles", "enemyMissiles");
     this.addToggle("Checkpoints", "checkpointsEnabled", (v) => {
       this.checkpointManager?.setEnabled(v);
     });
