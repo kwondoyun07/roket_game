@@ -1,0 +1,473 @@
+{
+"Sprites-Default": {
+"map": null,
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"m_RetroDither": {
+"map": null,
+"base": [
+1,
+1,
+1
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"LiberationSans SDF - Drop Shadow": {
+"map": "mat_LiberationSans SDF Atlas__18.png",
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"LiberationSans SDF - Outline": {
+"map": "mat_LiberationSans SDF Atlas__18.png",
+"base": [
+1,
+1,
+1
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"Font Material": {
+"map": null,
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"TextMeshPro/Sprite": {
+"map": "mat_EmojiOne__15.png",
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"LiberationSans SDF Material": {
+"map": "mat_LiberationSans SDF Atlas__18.png",
+"base": [
+1,
+1,
+1
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"ARCADECLASSIC SDF Material": {
+"map": "mat_ARCADECLASSIC SDF Atlas__38.png",
+"base": [
+1,
+1,
+1
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"Material #1": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.7451,
+0.2314,
+0.2314
+]
+},
+"Material #3": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.3255,
+0.3686,
+0.4784
+]
+},
+"02 - Default": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+1.0,
+1.0,
+1.0
+]
+},
+"Material #0": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.149,
+0.149,
+0.149
+]
+},
+"Material #9": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.7961,
+0.7961,
+0.7961
+]
+},
+"defaultMat": {
+"map": null,
+"base": [
+0.9063,
+0.9063,
+0.9063
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"m_a2e74583-0488-c1c5-a1bd-5d825cd7e589": {
+"map": "mat_texture__31.png",
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+],
+"nearest": true
+},
+"Material #2": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.9922,
+0.4667,
+0.0
+]
+},
+"Material #7": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.0588,
+0.0588,
+0.051
+]
+},
+"Material #8": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.4353,
+0.4353,
+0.4667
+]
+},
+"Default-Skybox": {
+"map": null,
+"base": [
+1,
+1,
+1
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"Black_Prototype": {
+"map": null,
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"Dark_Gray_Prototype": {
+"map": null,
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"Orange_Prototype": {
+"map": null,
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"purple": {
+"map": null,
+"base": [
+1.0,
+0.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"red": {
+"map": null,
+"base": [
+1.0,
+0.0,
+0.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"New Material": {
+"map": "mat_christian Weyrich _2_0__30.png",
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"Material #17": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.1137,
+0.1137,
+0.1137
+]
+},
+"Material #6": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.102,
+0.1255,
+0.1176
+]
+},
+"Material #19": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.3922,
+0.1216,
+0.1216
+]
+},
+"m_4db70da9-3bb8-b49c-ebdb-3b50291ee008": {
+"map": "mat_texture__32.png",
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+],
+"nearest": true
+},
+"Material #14": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+1.0,
+0.9255,
+0.8
+]
+},
+"Material #5": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.5804,
+0.6275,
+0.7451
+]
+},
+"m_53b5d64a-45ea-a93b-5338-6e6c8713ae1b": {
+"map": "mat_texture1__34.png",
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+],
+"nearest": true
+},
+"Material #25": {
+"map": "mat_Basic Color__33.png",
+"base": [
+1.0,
+1.0,
+1.0
+],
+"emis": [
+0.0,
+0.0,
+0.0
+]
+},
+"SKATERDUDES SDF Material": {
+"map": "mat_SKATERDUDES SDF Atlas__37.png",
+"base": [
+1,
+1,
+1
+],
+"emis": [
+0,
+0,
+0
+]
+},
+"Material #4": {
+"map": null,
+"base": [
+0.0,
+0.0,
+0.0
+],
+"emis": [
+0.4431,
+0.4784,
+0.5686
+]
+},
+"FrameDebuggerRenderTargetDisplay": {
+"map": null,
+"base": [
+1,
+1,
+1
+],
+"emis": [
+0,
+0,
+0
+]
+}
+}

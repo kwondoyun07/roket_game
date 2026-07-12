@@ -88,26 +88,54 @@ function buildNodeTree(node, geomMap) {
 }
 
 export async function loadLevel(scene, world) {
-  const [levelRes, gltf] = await Promise.all([
+  const [levelRes, materialsRes, gltf] = await Promise.all([
     fetch("assets/level.json").then((r) => r.json()),
+    fetch("assets/materials.json").then((r) => r.json()).catch(() => ({})),
     new GLTFLoader().loadAsync("assets/models/meshes.glb"),
   ]);
 
   // GLB의 지오메트리·머티리얼을 노드 이름으로 색인.
-  // *_Prototype 머티리얼은 원본 그리드 셰이더 재현 머티리얼로 교체 (공유 캐시).
+  // *_Prototype 머티리얼은 원본 그리드 셰이더로 교체하고,
+  // 나머지는 원본 albedo 텍스처(로우폴리 색상 팔레트)를 UV로 입힌다.
   const geomMap = new Map();
   const protoCache = new Map();
+  const texCache = new Map();
+  const loadPaletteTex = (file, nearest) => {
+    if (!texCache.has(file)) {
+      const tex = texLoader.load(`assets/textures/${file}`);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.flipY = false; // GLB UV 규약 (glTF는 flipY=false)
+      if (nearest) {
+        tex.minFilter = THREE.NearestFilter;
+        tex.magFilter = THREE.NearestFilter;
+        tex.generateMipmaps = false;
+      }
+      texCache.set(file, tex);
+    }
+    return texCache.get(file);
+  };
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     let material = o.material;
-    const proto = PROTOTYPE_COLORS[material.name];
+    // GLTFLoader가 유일화를 위해 이름에 " (수정본)" 등을 붙일 수 있어 정확 매칭 우선
+    const matName = material.name;
+    const proto = PROTOTYPE_COLORS[matName];
     if (proto) {
-      if (!protoCache.has(material.name)) {
-        protoCache.set(material.name, createGridMaterial(proto.base, proto.line));
+      if (!protoCache.has(matName)) {
+        protoCache.set(matName, createGridMaterial(proto.base, proto.line));
       }
-      material = protoCache.get(material.name);
+      material = protoCache.get(matName);
     } else {
       material.side = THREE.DoubleSide;
+      const info = materialsRes[matName];
+      if (info && info.map) {
+        material.map = loadPaletteTex(info.map, info.nearest);
+        // 텍스처가 색을 담당하므로 baseColor는 흰색으로 (원본 base가 흰색이 아니면 곱)
+        material.color.setRGB(...(info.base ?? [1, 1, 1]));
+        material.roughness = 0.8;
+        material.metalness = 0;
+        material.needsUpdate = true;
+      }
     }
     geomMap.set(o.name, { geometry: o.geometry, material });
   });
