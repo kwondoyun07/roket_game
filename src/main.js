@@ -27,6 +27,7 @@ import { Hud } from "./ui/hud.js";
 import { ComboHud } from "./ui/comboHud.js";
 import { CheckpointIndicator } from "./ui/checkpointIndicator.js";
 import { SettingsPanel } from "./ui/settingsPanel.js";
+import { DevMode } from "./ui/devMode.js";
 import { input } from "./core/input.js";
 import { time } from "./core/time.js";
 import { events } from "./core/events.js";
@@ -80,6 +81,7 @@ async function boot() {
   const comboHud = new ComboHud(uiRoot);
   const indicator = new CheckpointIndicator(uiRoot, checkpoints, camera, rocket);
   const panel = new SettingsPanel(uiRoot, { checkpointManager: checkpoints });
+  const devMode = new DevMode(uiRoot, launcher);
 
   // ImpactJuice: 폭발 → 거리 감쇠 트라우마
   events.on("exploded", (pos) => {
@@ -175,6 +177,7 @@ async function boot() {
       launcher.update();
       rocket.update();
     }
+    launcher.updatePivotViz();
 
     const { dt } = time.advance(rawDt, fixedStep);
 
@@ -244,6 +247,7 @@ async function boot() {
       LAUNCHER.yawPivotOffset[1] = z;
       launcher.applyAim();
       launcher.snapRocketToMuzzle();
+      launcher.setPivotVizVisible(true);
       console.log(`yawPivotOffset = [${x}, ${z}]`);
     },
     /** 발사대 피치(상하) 피벗 실시간 보정 (월드 단위 [y, z]). */
@@ -252,7 +256,16 @@ async function boot() {
       LAUNCHER.pitchPivotOffset[1] = z;
       launcher.applyAim();
       launcher.snapRocketToMuzzle();
+      launcher.setPivotVizVisible(true);
       console.log(`pitchPivotOffset = [${y}, ${z}]`);
+    },
+    /** 회전 중심 시각화 토글 — 마젠타=요 축, 시안=피치 축, 노랑=발사대 중심 */
+    showPivots(v = true) {
+      launcher.setPivotVizVisible(v);
+    },
+    /** 데브모드 토글: 시각화 + 방향키 피벗 이동 + 튜닝 패널 */
+    dev(v = true) {
+      devMode.setEnabled(v);
     },
     scene,
     THREE,

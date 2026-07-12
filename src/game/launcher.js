@@ -96,6 +96,91 @@ export class Launcher {
     this.rocket.object.quaternion.copy(_muzzleQuat);
   }
 
+  // ---- 회전 중심 시각화 (튜닝용 디버그) ----
+  setPivotVizVisible(visible) {
+    if (!this.viz && visible) this.createPivotViz();
+    if (this.viz) this.viz.group.visible = visible;
+  }
+
+  createPivotViz() {
+    const scene = this.root.parent;
+    if (!scene) return;
+    const mkLine = (color) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }));
+      line.renderOrder = 999;
+      line.frustumCulled = false;
+      return line;
+    };
+    const mkDot = (color) => {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 12, 8),
+        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true }),
+      );
+      dot.renderOrder = 999;
+      return dot;
+    };
+    this.viz = {
+      group: new THREE.Group(),
+      yawLine: mkLine(0xff33ff),   // 마젠타 세로선 = 요(좌우) 회전축
+      yawDot: mkDot(0xff33ff),
+      pitchLine: mkLine(0x33ffff), // 시안 가로선 = 피치(상하) 회전축
+      pitchDot: mkDot(0x33ffff),
+      baseLine: mkLine(0xffd940),  // 노란 세로선 = 발사대(베이스) 기하 중심
+      baseDot: mkDot(0xffd940),
+    };
+    this.viz.group.add(
+      this.viz.yawLine, this.viz.yawDot,
+      this.viz.pitchLine, this.viz.pitchDot,
+      this.viz.baseLine, this.viz.baseDot,
+    );
+    this.viz.group.visible = false;
+    scene.add(this.viz.group);
+
+    // 발사대 베이스(polySurface5, 회전하지 않음)의 월드 바운딩박스 중심 — 정적이라 1회 계산
+    const base = findNode(this.root, "polySurface5") ?? this.root;
+    this.root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(base);
+    this.baseCenter = box.getCenter(new THREE.Vector3());
+    const pos = this.viz.baseLine.geometry.attributes.position;
+    pos.setXYZ(0, this.baseCenter.x, this.baseCenter.y - 1, this.baseCenter.z);
+    pos.setXYZ(1, this.baseCenter.x, this.baseCenter.y + 6, this.baseCenter.z);
+    pos.needsUpdate = true;
+    this.viz.baseDot.position.set(this.baseCenter.x, this.baseCenter.y + 1.67, this.baseCenter.z);
+  }
+
+  /** 매 프레임 (표시 중일 때만 비용 발생) */
+  updatePivotViz() {
+    if (!this.viz || !this.viz.group.visible) return;
+    this.root.updateMatrixWorld(true);
+
+    // 요 축: 루트 로컬 피벗 → 월드 세로선
+    const [ox, oz] = LAUNCHER.yawPivotOffset;
+    const yawPivot = new THREE.Vector3(
+      this.yawPos0.x + ox / this.rootScale, this.yawPos0.y, this.yawPos0.z + oz / this.rootScale,
+    );
+    this.root.localToWorld(yawPivot);
+    let pos = this.viz.yawLine.geometry.attributes.position;
+    pos.setXYZ(0, yawPivot.x, yawPivot.y - 1, yawPivot.z);
+    pos.setXYZ(1, yawPivot.x, yawPivot.y + 6, yawPivot.z);
+    pos.needsUpdate = true;
+    this.viz.yawDot.position.set(yawPivot.x, yawPivot.y + 1.67, yawPivot.z); // 총구 높이에 점
+
+    // 피치 축: pCube10 로컬 피벗 → 월드, 축 방향 = pCube10의 X축 (요를 따라 회전)
+    const [py, pz] = LAUNCHER.pitchPivotOffset;
+    const pitchPivot = new THREE.Vector3(
+      this.pitchPos0.x, this.pitchPos0.y + py / this.rootScale, this.pitchPos0.z + pz / this.rootScale,
+    );
+    this.yawPart.localToWorld(pitchPivot);
+    const xAxis = new THREE.Vector3(1, 0, 0)
+      .applyQuaternion(this.yawPart.getWorldQuaternion(new THREE.Quaternion()));
+    pos = this.viz.pitchLine.geometry.attributes.position;
+    pos.setXYZ(0, pitchPivot.x - xAxis.x * 2.5, pitchPivot.y - xAxis.y * 2.5, pitchPivot.z - xAxis.z * 2.5);
+    pos.setXYZ(1, pitchPivot.x + xAxis.x * 2.5, pitchPivot.y + xAxis.y * 2.5, pitchPivot.z + xAxis.z * 2.5);
+    pos.needsUpdate = true;
+    this.viz.pitchDot.position.copy(pitchPivot);
+  }
+
   /** 렌더 프레임마다 (발사 전만 의미 있음) */
   update() {
     if (this.fired) return;
